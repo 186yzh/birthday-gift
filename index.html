@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 移动端完美视口配置 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>万年历拼图 - 专属礼物</title>
+    <style>
+        /* 基础重置，防止手机端样式崩坏 */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        :root { --cell-size: 40px; }
+        html { width: 100%; max-width: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex; flex-direction: column; align-items: center;
+            width: 100%; max-width: 100%;
+            min-height: 100vh; min-height: 100dvh;
+            padding: 10px;
+            padding-top: max(10px, env(safe-area-inset-top));
+            padding-right: max(10px, env(safe-area-inset-right));
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+            padding-left: max(10px, env(safe-area-inset-left));
+            user-select: none; -webkit-user-select: none;
+            touch-action: manipulation; 
+            overflow-x: hidden; /* 禁止横向滚动 */
+            -webkit-tap-highlight-color: transparent; /* 去除手机点击蓝框 */
+        }
+        
+        h1 { color: #333; margin-bottom: 10px; font-size: 20px; text-align: center; max-width: 100%; }
+        
+        .info-panel {
+            background-color: #e3f2fd; border-left: 5px solid #2196F3;
+            padding: 10px 15px; border-radius: 5px; margin-bottom: 15px;
+            width: 100%; max-width: 900px; min-width: 0; color: #0d47a1;
+            font-size: 12px; line-height: 1.5;
+            display: flex; justify-content: space-between; align-items: center; gap: 15px;
+        }
+        .info-rules { flex: 1; min-width: 0; }
+        .rules-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .rules-toggle { display: none; padding: 4px 10px; font-size: 12px; background: #2196F3; color: #fff; border: none; flex-shrink: 0; }
+        .info-panel ul { margin-left: 15px; }
+        .info-panel li { margin-bottom: 3px; }
+
+        /* 右上角进度面板 */
+        .status-panel {
+            background-color: #ffffff;
+            border: 2px solid #64b5f6;
+            border-radius: 8px;
+            padding: 8px 14px;
+            min-width: 210px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(33, 150, 243, 0.15);
+        }
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: #1565c0;
+            margin: 4px 0;
+        }
+        .status-item .count {
+            color: #d32f2f;
+            font-size: 17px;
+            font-family: monospace;
+            margin-left: 10px;
+        }
+
+        /* 顶部控制区 */
+        .controls {
+            margin-bottom: 15px; display: flex; gap: 8px; align-items: center;
+            flex-wrap: wrap; justify-content: center; background: #fff;
+            padding: 10px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            max-width: 900px; width: 100%; min-width: 0;
+        }
+        .input-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center; }
+        .btn-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        
+        .divider { width: 1px; height: 24px; background-color: #ddd; margin: 0 5px; }
+        @media (max-width: 600px) {
+            :root { --cell-size: 28px; } /* 手机屏幕适配，缩小格子尺寸 */
+            body {
+                padding-top: max(8px, env(safe-area-inset-top));
+                padding-right: max(8px, env(safe-area-inset-right));
+                padding-bottom: max(8px, env(safe-area-inset-bottom));
+                padding-left: max(8px, env(safe-area-inset-left));
+            }
+            h1 { font-size: 18px; margin-bottom: 8px; }
+            .divider { display: none; } /* 手机端隐藏分隔线 */
+            .info-panel {
+                flex-direction: column; align-items: stretch;
+                padding: 7px 10px; margin-bottom: 8px; gap: 6px;
+                font-size: 11px; line-height: 1.45;
+            }
+            .info-panel ul { margin-left: 16px; margin-top: 4px; }
+            .info-panel li { margin-bottom: 2px; }
+            .rules-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 3px 10px; font-size: 12px; }
+            .info-rules ul { display: none; }
+            .info-rules.open ul { display: block; }
+            .status-panel {
+                width: 100%; min-width: 0; padding: 5px 8px;
+                display: flex; justify-content: space-between; align-items: center;
+                flex-wrap: wrap; gap: 4px;
+            }
+            .status-item { flex: 1 1 130px; justify-content: center; gap: 4px; font-size: 12px; margin: 1px 0; white-space: nowrap; min-width: 0; }
+            .status-item .count { font-size: 14px; margin-left: 2px; }
+            .controls { gap: 6px; padding: 7px 8px; margin-bottom: 8px; flex-direction: column; }
+            .input-group { width: 100%; gap: 5px; }
+            .input-group label { flex: 1 0 100%; text-align: center; padding: 0; border: none; margin-bottom: -2px; font-size: 13px; }
+            .input-group select { flex: 1 1 0; min-width: 0; padding: 5px 4px; font-size: 16px; text-align: center; }
+            .input-group button { flex: 0 0 auto; padding: 7px 12px; }
+            .btn-group { width: 100%; gap: 8px; }
+            .btn-group button { flex: 1 1 0; max-width: 180px; padding: 8px 10px; }
+            .game-container { gap: 8px; }
+            .board-wrapper { padding: 4px; max-width: 100%; }
+            .pieces-tray { width: 100%; max-width: 100%; padding: 6px; gap: 5px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        }
+        @media (max-width: 360px) {
+            .status-item { font-size: 11px; flex-basis: 100%; }
+            .status-item .count { font-size: 13px; }
+            .input-group { gap: 3px; }
+            .input-group select { padding: 5px 1px; }
+            .input-group button { padding: 6px 8px; }
+            .cell { font-size: calc(var(--cell-size) * 0.29); }
+        }
+
+        select, button, label { padding: 6px 10px; font-size: 14px; border-radius: 5px; border: 1px solid #ccc; cursor: pointer; font-family: inherit; }
+        
+        button { background-color: #4CAF50; color: white; border: none; transition: background 0.2s; font-weight: bold; }
+        button:active { transform: scale(0.95); } /* 手机点击反馈 */
+        button#resetBtn { background-color: #f44336; } 
+        button#applyDateBtn { background-color: #2196F3; } 
+        button#hintBtn { background-color: #9C27B0; } 
+        button:disabled { background-color: #ccc !important; color: #888; cursor: not-allowed; transform: none; }
+
+        /* 游戏主容器 */
+        .game-container { 
+            display: flex; gap: 15px; align-items: flex-start; 
+            flex-wrap: wrap; justify-content: center; width: 100%; max-width: 900px;
+        }
+        @media (max-width: 768px) {
+            /* 手机端严格上下排布，且居中 */
+            .game-container { flex-direction: column; align-items: center; }
+        }
+
+        /* 底板 */
+        .board-wrapper {
+            background-color: #e0c8a8; padding: 5px; border-radius: 8px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2); touch-action: none;
+            max-width: 100%; overflow: hidden;
+        }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(7, var(--cell-size));
+            grid-template-rows: repeat(8, var(--cell-size));
+            gap: 1px; background-color: #d2b48c; border: 1px solid #8b5a2b;
+        }
+        .cell {
+            background-color: #f5deb3; display: flex; justify-content: center; align-items: center;
+            font-size: calc(var(--cell-size) * 0.30); color: #555; border: 1px solid #d2b48c;
+            white-space: nowrap; line-height: 1;
+        }
+        .cell.locked { background-color: #000000; color: #ffffff; font-weight: bold; }
+        .cell.empty { background-color: transparent; border: none; }
+
+        /* 积木托盘 */
+        .pieces-tray {
+            display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px;
+            background: #fff; padding: 10px; border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 100%; max-width: 480px;
+            align-content: flex-start; touch-action: none;
+        }
+        .piece {
+            display: grid; gap: 1px; cursor: grab; position: relative;
+            transition: transform 0.1s; width: max-content; touch-action: none;
+        }
+        .piece.used { opacity: 0.25; filter: grayscale(100%); }
+        .piece.locked { cursor: not-allowed; opacity: 0.6; filter: grayscale(50%); }
+        .piece.locked .piece-block { border: 1px solid #ff5722; }
+        
+        .piece-block {
+            width: var(--cell-size); height: var(--cell-size);
+            border-radius: 3px; box-shadow: inset 0 0 3px rgba(0,0,0,0.3);
+        }
+        .piece-block.empty { background: transparent; box-shadow: none; }
+        
+        .dragging { position: fixed !important; z-index: 9999; pointer-events: none; opacity: 0.9; transform: scale(1.1); box-shadow: 0 10px 20px rgba(0,0,0,0.4); }
+    </style>
+</head>
+<body>
+
+    <h1 id="mainTitle">最强大脑 - 万年历拼图</h1>
+    
+    <div class="info-panel">
+        <div class="info-rules">
+            <div class="rules-head">
+                <strong>💡 玩法说明：</strong>
+                <button id="rulesToggle" class="rules-toggle" type="button" aria-expanded="false" aria-controls="rulesList">展开</button>
+            </div>
+            <ul id="rulesList">
+                <li><b>日期查询：</b> 选择公历日期后，点击“查询”，只有正确的日期才会解锁底板并显示对应的“某月、某日、周几”。</li>
+                <li><b>拖动与放置：</b> 手指拖拽右侧积木到底板上。如果想重新调整，按住底板上已放好的积木即可拿起。</li>
+                <li><b>旋转与翻转：</b> <b>手机端：单击积木=翻转，双击积木=旋转。电脑端：左键单击=翻转，右键单击=旋转。</b></li>
+                <li><b>提示功能：</b> 遇到困难可点击“提示”，系统会自动填入一块绝对正确的积木。</li>
+            </ul>
+        </div>
+        <div class="status-panel">
+            <div class="status-item">
+                <span>🔍 已发现正确日期：</span>
+                <span class="count" id="foundCount">0/4</span>
+            </div>
+            <div class="status-item">
+                <span>🏆 已完成拼图：</span>
+                <span class="count" id="completedCount">0/4</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="input-group">
+            <label>请输入日期: </label>
+            <select id="yearSelect"></select> 年
+            <select id="monthPicker"></select> 月
+            <select id="dayPicker"></select> 日
+            <button id="applyDateBtn">查询</button>
+        </div>
+        
+        <div class="divider"></div>
+
+        <div class="btn-group">
+            <button id="resetBtn">重置积木</button>
+            <button id="hintBtn">提示 (3)</button>
+        </div>
+    </div>
+
+    <div class="game-container">
+        <div class="board-wrapper">
+            <div class="board" id="board"></div>
+        </div>
+        <div class="pieces-tray" id="piecesTray"></div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 矩阵工具类
+        // ==========================================
+        class MatrixUtils {
+            static trim(matrix) {
+                let top = 0, bottom = matrix.length - 1, left = 0, right = matrix[0].length - 1;
+                while (top <= bottom && matrix[top].every(val => val === 0)) top++;
+                while (bottom >= top && matrix[bottom].every(val => val === 0)) bottom--;
+                if (top > bottom) return [];
+                while (left <= right && matrix.every(row => row[left] === 0)) left++;
+                while (right >= left && matrix.every(row => row[right] === 0)) right--;
+                const newMatrix = [];
+                for (let i = top; i <= bottom; i++) newMatrix.push(matrix[i].slice(left, right + 1));
+                return newMatrix;
+            }
+            static rotate90(matrix) {
+                const rows = matrix.length, cols = matrix[0].length;
+                const rotated = Array.from({ length: cols }, () => Array(rows).fill(0));
+                for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) rotated[c][rows - 1 - r] = matrix[r][c];
+                return rotated;
+            }
+            static flipHorizontal(matrix) { return matrix.map(row => [...row].reverse()); }
+            static getRotatedMatrix(matrix, degree) {
+                let rotated = matrix;
+                const times = (degree / 90) % 4;
+                for (let i = 0; i < times; i++) rotated = this.rotate90(rotated);
+                return rotated;
+            }
+            static getAllOrientations(matrix) {
+                const orientations = [];
+                const addRotations = (mat, isFlipped) => {
+                    for (let rot = 0; rot < 4; rot++) {
+                        const rotated = this.getRotatedMatrix(mat, rot * 90);
+                        const key = rotated.map(row => row.join(',')).join(';');
+                        if (!orientations.some(o => o.key === key)) {
+                            orientations.push({ shape: rotated, rot: rot * 90, flip: isFlipped, key });
+                        }
+                    }
+                };
+                addRotations(matrix, false);
+                addRotations(this.flipHorizontal(matrix), true);
+                return orientations;
+            }
+        }
+
+        // ==========================================
+        // 2. 坐标与积木数据
+        // ==========================================
+        const COORD_MAP = {
+            months: { "一月": {r:0,c:0}, "二月": {r:0,c:1}, "三月": {r:0,c:2}, "四月": {r:0,c:3}, "五月": {r:0,c:4}, "六月": {r:0,c:5},
+                      "七月": {r:1,c:0}, "八月": {r:1,c:1}, "九月": {r:1,c:2}, "十月": {r:1,c:3}, "十一月": {r:1,c:4}, "十二月": {r:1,c:5} },
+            days: { "1": {r:2,c:0}, "2": {r:2,c:1}, "3": {r:2,c:2}, "4": {r:2,c:3}, "5": {r:2,c:4}, "6": {r:2,c:5}, "7": {r:2,c:6},
+                    "8": {r:3,c:0}, "9": {r:3,c:1}, "10": {r:3,c:2}, "11": {r:3,c:3}, "12": {r:3,c:4}, "13": {r:3,c:5}, "14": {r:3,c:6},
+                    "15": {r:4,c:0}, "16": {r:4,c:1}, "17": {r:4,c:2}, "18": {r:4,c:3}, "19": {r:4,c:4}, "20": {r:4,c:5}, "21": {r:4,c:6},
+                    "22": {r:5,c:0}, "23": {r:5,c:1}, "24": {r:5,c:2}, "25": {r:5,c:3}, "26": {r:5,c:4}, "27": {r:5,c:5}, "28": {r:5,c:6},
+                    "29": {r:6,c:0}, "30": {r:6,c:1}, "31": {r:6,c:2} },
+            weeks: { "周日": {r:6,c:3}, "周一": {r:6,c:4}, "周二": {r:6,c:5}, "周三": {r:6,c:6},
+                     "周四": {r:7,c:4}, "周五": {r:7,c:5}, "周六": {r:7,c:6} }
+        };
+
+        const PIECES_DATA = [
+            { id: "p1", color: "#FF9800", matrix: [ [1,1,0,0,0,0,0], [1,1,0,0,0,0,0], [0,1,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0] ] },
+            { id: "p2", color: "#F44336", matrix: [ [0,0,1,0,1,0,0], [0,0,1,1,1,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0] ] },
+            { id: "p3", color: "#FFEB3B", matrix: [ [0,0,0,0,0,1,0], [0,0,0,0,0,1,0], [0,0,0,1,1,1,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0] ] },
+            { id: "p4", color: "#4CAF50", matrix: [ [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,1], [0,0,0,0,0,0,1], [0,0,0,0,0,0,1], [0,0,0,0,0,0,1], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0] ] },
+            { id: "p5", color: "#03A9F4", matrix: [ [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [1,0,0,0,0,0,0], [1,1,0,0,0,0,0], [0,1,0,0,0,0,0], [0,1,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0] ] },
+            { id: "p6", color: "#9C27B0", matrix: [ [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,1,1,1,1,0], [0,0,1,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0] ] },
+            { id: "p7", color: "#8BC34A", matrix: [ [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [1,0,0,0,0,0,0], [1,0,0,0,0,0,0], [1,1,0,0,0,0,0], [0,0,0,0,0,0,0] ] },
+            { id: "p8", color: "#E91E63", matrix: [ [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,1,0,0,0], [0,0,1,1,0,0,0], [0,0,1,0,0,0,0], [0,0,0,0,0,0,0] ] },
+            { id: "p9", color: "#3F51B5", matrix: [ [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,0,0,0], [0,0,0,0,1,1,0], [0,0,0,0,1,0,0], [0,0,0,1,1,0,0], [0,0,0,0,0,0,0] ] },
+            { id: "p10", color: "#00BCD4", matrix: [ [0,1,0], [0,1,0], [1,1,1] ] } 
+        ];
+
+        // ==========================================
+        // 3. 核心类与状态
+        // ==========================================
+        class Piece {
+            constructor(id, rawMatrix, color) {
+                this.id = id; this.color = color; this.originalShape = MatrixUtils.trim(rawMatrix);
+                this.rotation = 0; this.isFlipped = false; this.row = 0; this.col = 0;
+                this.isPlaced = false; this.isLocked = false; 
+                this.domElement = null;
+                this.tapTimeout = null; 
+            }
+            get currentShape() {
+                let base = this.originalShape;
+                if (this.isFlipped) base = MatrixUtils.flipHorizontal(base);
+                return MatrixUtils.getRotatedMatrix(base, this.rotation);
+            }
+            rotate() { this.rotation = (this.rotation + 90) % 360; }
+            flip() { this.isFlipped = !this.isFlipped; }
+        }
+
+        class Board {
+            constructor(rows = 8, cols = 7) {
+                this.rows = rows; this.cols = cols;
+                this.grid = Array.from({ length: rows }, () => Array(cols).fill(0));
+                this.lockedCells = []; this.domCells = [];
+            }
+            initDOM() {
+                const boardEl = document.getElementById('board'); boardEl.innerHTML = '';
+                for (let r = 0; r < this.rows; r++) {
+                    this.domCells[r] = [];
+                    for (let c = 0; c < this.cols; c++) {
+                        const cell = document.createElement('div'); cell.className = 'cell';
+                        boardEl.appendChild(cell); this.domCells[r][c] = cell;
+                    }
+                }
+                const fillText = (mapObj) => {
+                    for (let key in mapObj) {
+                        const {r, c} = mapObj[key];
+                        if (this.domCells[r] && this.domCells[r][c]) this.domCells[r][c].textContent = key;
+                    }
+                };
+                fillText(COORD_MAP.months); fillText(COORD_MAP.days); fillText(COORD_MAP.weeks);
+            }
+            reset(lockedCoords) {
+                this.grid = Array.from({ length: this.rows }, () => Array(this.cols).fill(0));
+                this.lockedCells = lockedCoords || [];
+                for (let r = 0; r < this.rows; r++) {
+                    for (let c = 0; c < this.cols; c++) {
+                        const cell = this.domCells[r][c];
+                        cell.className = 'cell'; cell.style.backgroundColor = '';
+                        if ((r === 7 && c < 4) || (r < 2 && c === 6)) cell.classList.add('empty');
+                        if (this.lockedCells.some(coord => coord.r === r && coord.c === c)) {
+                            this.grid[r][c] = 1; cell.classList.add('locked');
+                        }
+                    }
+                }
+            }
+        }
+
+        const board = new Board(); board.initDOM();
+        let pieces = []; let selectedPiece = null;
+        let currentTargetCells = []; 
+
+        // ==========================================
+        // 新增：正确日期与进度统计状态
+        // ==========================================
+        const SPECIAL_DATES = ['2004-12-29', '2021-12-29', '2022-12-29', '2026-12-29'];
+        const TOTAL_TARGETS = SPECIAL_DATES.length;
+        const foundDates = new Set();
+        const completedDates = new Set();
+        let isBoardActive = false;   // 底板是否已被正确日期解锁
+        let activeDateKey = null;    // 当前已解锁的日期
+
+        function updateProgressUI() {
+            document.getElementById('foundCount').textContent = `${foundDates.size}/${TOTAL_TARGETS}`;
+            document.getElementById('completedCount').textContent = `${completedDates.size}/${TOTAL_TARGETS}`;
+        }
+
+        const MAX_HINTS = 3;
+        let hintsRemaining = MAX_HINTS;
+
+        const yearSelect = document.getElementById('yearSelect'); 
+        const monthPicker = document.getElementById('monthPicker'); 
+        const dayPicker = document.getElementById('dayPicker');
+        
+        const currentYear = new Date().getFullYear();
+        for (let i = currentYear - 30; i <= currentYear + 30; i++) yearSelect.add(new Option(i, i));
+        for (let i = 1; i <= 12; i++) monthPicker.add(new Option(i, i));
+        for (let i = 1; i <= 31; i++) dayPicker.add(new Option(i, i));
+
+        // ==========================================
+        // 4. 渲染与交互逻辑
+        // ==========================================
+        function renderPieces() {
+            const tray = document.getElementById('piecesTray'); tray.innerHTML = '';
+            pieces = PIECES_DATA.map(data => {
+                const piece = new Piece(data.id, data.matrix, data.color);
+                const pieceEl = document.createElement('div'); pieceEl.className = 'piece';
+                const updatePieceDOM = () => {
+                    pieceEl.style.gridTemplateColumns = `repeat(${piece.currentShape[0].length}, var(--cell-size))`;
+                    pieceEl.style.gridTemplateRows = `repeat(${piece.currentShape.length}, var(--cell-size))`;
+                    pieceEl.innerHTML = '';
+                    piece.currentShape.forEach(row => {
+                        row.forEach(val => {
+                            const block = document.createElement('div'); block.className = 'piece-block';
+                            if (val === 1) block.style.backgroundColor = piece.color; else block.classList.add('empty');
+                            pieceEl.appendChild(block);
+                        });
+                    });
+                };
+                piece.updatePieceDOM = updatePieceDOM; updatePieceDOM(); piece.domElement = pieceEl; tray.appendChild(pieceEl);
+
+                pieceEl.addEventListener('mouseenter', () => { selectedPiece = piece; });
+                pieceEl.addEventListener('mouseleave', () => { if (selectedPiece === piece) selectedPiece = null; });
+                
+                pieceEl.addEventListener('pointerdown', (e) => {
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
+                    if (dragState) return;
+                    if (!isBoardActive) {
+                        alert("请先输入并查询正确的日期，解锁拼图后才能放置积木！");
+                        return;
+                    }
+                    selectedPiece = piece; 
+                    startDrag(e, piece);
+                });
+                
+                pieceEl.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    if (!isBoardActive || piece.isLocked) return; 
+                    if (e.pointerType === 'mouse') {
+                        if (piece.isPlaced) removePieceFromBoard(piece);
+                        piece.rotate(); updatePieceDOM();
+                    }
+                });
+                return piece;
+            });
+        }
+
+        function removePieceFromBoard(piece) {
+            if (!piece.isPlaced || piece.isLocked) return; 
+            const shape = piece.currentShape;
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[0].length; c++) {
+                    if (shape[r][c] === 1) {
+                        board.grid[piece.row + r][piece.col + c] = 0;
+                        board.domCells[piece.row + r][piece.col + c].style.backgroundColor = '';
+                    }
+                }
+            }
+            piece.isPlaced = false; piece.domElement.classList.remove('used');
+        }
+
+        let dragState = null;
+        let dragAutoScrollFrame = null;
+
+        function stopDragAutoScroll() {
+            if (dragAutoScrollFrame !== null) {
+                cancelAnimationFrame(dragAutoScrollFrame);
+                dragAutoScrollFrame = null;
+            }
+        }
+
+        function dragAutoScroll() {
+            dragAutoScrollFrame = null;
+            if (!dragState || !dragState.moved) return;
+            const edge = 72;
+            const maxSpeed = 18;
+            const y = dragState.lastY;
+            let delta = 0;
+            if (y < edge) delta = -Math.ceil((edge - y) / edge * maxSpeed);
+            else if (y > window.innerHeight - edge) delta = Math.ceil((y - (window.innerHeight - edge)) / edge * maxSpeed);
+            if (delta !== 0) {
+                window.scrollBy(0, Math.max(-maxSpeed, Math.min(maxSpeed, delta)));
+            }
+            dragAutoScrollFrame = requestAnimationFrame(dragAutoScroll);
+        }
+
+        function restorePieceToTray(piece) {
+            piece.domElement.classList.remove('dragging');
+            piece.domElement.style.position = '';
+            piece.domElement.style.left = '';
+            piece.domElement.style.top = '';
+            document.getElementById('piecesTray').appendChild(piece.domElement);
+        }
+
+        function startDrag(e, piece) {
+            if (!isBoardActive || piece.isLocked || dragState) return;
+            if (e.pointerType === 'touch' && e.isPrimary === false) return;
+
+            // 针对手机端拖拽优化，防止页面跟随滚动
+            e.preventDefault(); 
+
+            if (piece.tapTimeout) { clearTimeout(piece.tapTimeout); piece.tapTimeout = null; }
+            dragState = {
+                piece, pointerId: e.pointerId,
+                startX: e.clientX, startY: e.clientY,
+                lastX: e.clientX, lastY: e.clientY,
+                startTime: Date.now(), moved: false, cancelled: false,
+                offsetX: 0, offsetY: 0
+            };
+            document.addEventListener('pointermove', onDrag, { passive: false });
+            document.addEventListener('pointerup', stopDrag);
+            document.addEventListener('pointercancel', stopDrag);
+        }
+
+        function onDrag(e) {
+            if (!dragState) return;
+            if (e.pointerId !== undefined && e.pointerId !== dragState.pointerId) return;
+            e.preventDefault(); // 阻止滚动
+            dragState.lastX = e.clientX; dragState.lastY = e.clientY;
+            const piece = dragState.piece;
+            if (!dragState.moved) {
+                const dx = e.clientX - dragState.startX, dy = e.clientY - dragState.startY;
+                if (Math.hypot(dx, dy) > 5) { // 移动超过5像素才算拖拽
+                    dragState.moved = true;
+                    if (piece.tapTimeout) { clearTimeout(piece.tapTimeout); piece.tapTimeout = null; }
+                    piece.lastTapTime = 0;
+                    if (piece.isPlaced) {
+                        removePieceFromBoard(piece);
+                        const boardRect = document.getElementById('board').getBoundingClientRect();
+                        const CELL_SIZE = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cell-size'));
+                        dragState.offsetX = e.clientX - (boardRect.left + piece.col * (CELL_SIZE + 1));
+                        dragState.offsetY = e.clientY - (boardRect.top + piece.row * (CELL_SIZE + 1));
+                    } else {
+                        const rect = piece.domElement.getBoundingClientRect();
+                        dragState.offsetX = e.clientX - rect.left; dragState.offsetY = e.clientY - rect.top;
+                    }
+                    document.body.appendChild(piece.domElement);
+                    piece.domElement.style.position = 'fixed'; piece.domElement.classList.add('dragging');
+                    dragAutoScrollFrame = requestAnimationFrame(dragAutoScroll);
+                }
+            }
+            if (dragState.moved) {
+                piece.domElement.style.left = (e.clientX - dragState.offsetX) + 'px';
+                piece.domElement.style.top = (e.clientY - dragState.offsetY) + 'px';
+            }
+        }
+
+        function stopDrag(e) {
+            if (!dragState) return;
+            if (e.pointerId !== undefined && e.pointerId !== dragState.pointerId) return;
+            const piece = dragState.piece;
+            const wasMoved = dragState.moved;
+            const wasCancelled = e.type === 'pointercancel';
+            stopDragAutoScroll();
+            document.removeEventListener('pointermove', onDrag); document.removeEventListener('pointerup', stopDrag); document.removeEventListener('pointercancel', stopDrag);
+            
+            if (wasMoved && !wasCancelled) {
+                const boardRect = document.getElementById('board').getBoundingClientRect();
+                const boardX = e.clientX - dragState.offsetX - boardRect.left;
+                const boardY = e.clientY - dragState.offsetY - boardRect.top;
+                const CELL_SIZE = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cell-size'));
+                const targetCol = Math.round(boardX / (CELL_SIZE + 1)); const targetRow = Math.round(boardY / (CELL_SIZE + 1));
+                
+                restorePieceToTray(piece);
+                if (isBoardActive && canPlaceManual(piece, targetRow, targetCol)) {
+                    placeManual(piece, targetRow, targetCol);
+                    handleWinCheck();
+                }
+            } else if (wasMoved) {
+                // pointercancel：取消本次拖拽，不放置、不当作点击
+                restorePieceToTray(piece);
+            } else if (!wasCancelled) {
+                if (!isBoardActive || piece.isLocked) { dragState = null; return; } 
+
+                if (e.pointerType !== 'mouse') {
+                    const now = Date.now();
+                    const tapLength = now - (piece.lastTapTime || 0);
+                    
+                    if (tapLength < 300 && tapLength > 0) {
+                        // 双击旋转
+                        if (piece.tapTimeout) clearTimeout(piece.tapTimeout);
+                        piece.tapTimeout = null;
+                        if (piece.isPlaced) removePieceFromBoard(piece);
+                        piece.rotate(); piece.updatePieceDOM();
+                        piece.lastTapTime = 0;
+                    } else {
+                        // 单击翻转（延迟执行）
+                        piece.lastTapTime = now;
+                        piece.tapTimeout = setTimeout(() => {
+                            piece.tapTimeout = null;
+                            piece.lastTapTime = 0;
+                            if (isBoardActive && !piece.isLocked) {
+                                if (piece.isPlaced) removePieceFromBoard(piece);
+                                piece.flip(); piece.updatePieceDOM();
+                            }
+                        }, 300);
+                    }
+                } else {
+                    // 电脑端左键单击翻转
+                    if (piece.isPlaced) removePieceFromBoard(piece);
+                    piece.flip(); piece.updatePieceDOM();
+                }
+            }
+            dragState = null;
+        }
+
+        document.getElementById('board').addEventListener('pointerdown', (e) => {
+            if (!isBoardActive) return;
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            const boardRect = document.getElementById('board').getBoundingClientRect();
+            const boardX = e.clientX - boardRect.left; const boardY = e.clientY - boardRect.top;
+            const CELL_SIZE = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cell-size'));
+            const targetCol = Math.floor(boardX / (CELL_SIZE + 1)); const targetRow = Math.floor(boardY / (CELL_SIZE + 1));
+            const piece = pieces.find(p => {
+                if (!p.isPlaced) return false;
+                const shape = p.currentShape;
+                for (let r = 0; r < shape.length; r++) {
+                    for (let c = 0; c < shape[0].length; c++) {
+                        if (shape[r][c] === 1 && p.row + r === targetRow && p.col + c === targetCol) return true;
+                    }
+                }
+                return false;
+            });
+            if (piece) startDrag(e, piece);
+        });
+
+        function canPlaceManual(piece, targetRow, targetCol) {
+            if (!isBoardActive) return false;
+            const shape = piece.currentShape;
+            if (targetRow < 0 || targetCol < 0 || targetRow + shape.length > board.rows || targetCol + shape[0].length > board.cols) return false;
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[0].length; c++) {
+                    if (shape[r][c] === 1) {
+                        const boardR = targetRow + r, boardC = targetCol + c;
+                        if (board.grid[boardR][boardC] === 1 || ((boardR === 7 && boardC < 4) || (boardR < 2 && boardC === 6))) return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        function placeManual(piece, targetRow, targetCol) {
+            const shape = piece.currentShape;
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[0].length; c++) {
+                    if (shape[r][c] === 1) {
+                        board.grid[targetRow + r][targetCol + c] = 1;
+                        board.domCells[targetRow + r][targetCol + c].style.backgroundColor = piece.color;
+                    }
+                }
+            }
+            piece.row = targetRow; piece.col = targetCol; piece.isPlaced = true; piece.domElement.classList.add('used');
+        }
+
+        function checkWinManual() {
+            if (!isBoardActive || !currentTargetCells || currentTargetCells.length === 0) return false;
+            for (let r = 0; r < board.rows; r++) {
+                for (let c = 0; c < board.cols; c++) {
+                    if ((r === 7 && c < 4) || (r < 2 && c === 6)) continue;
+                    if (board.lockedCells.some(coord => coord.r === r && coord.c === c)) continue;
+                    if (board.grid[r][c] === 0) return false;
+                }
+            }
+            return true;
+        }
+
+        function handleWinCheck() {
+            if (!isBoardActive || !activeDateKey) return false;
+            if (checkWinManual()) {
+                let isNewComplete = false;
+                if (!completedDates.has(activeDateKey)) {
+                    completedDates.add(activeDateKey);
+                    isNewComplete = true;
+                    updateProgressUI();
+                }
+                setTimeout(() => {
+                    if (isNewComplete) {
+                        alert(`🎉 恭喜你成功拼出了 ${activeDateKey}！\n已完成进度：${completedDates.size}/${TOTAL_TARGETS}`);
+                    } else {
+                        alert('🎉 恭喜你成功拼出了这一天！');
+                    }
+                }, 100);
+                return true;
+            }
+            return false;
+        }
+
+        // ==========================================
+        // 5. 全局回溯求解核心
+        // ==========================================
+        function findSolutionFromState(targetCells, precomputedPieces, initialGrid) {
+            const gridForSolve = initialGrid.map(row => [...row]);
+            const isLocked = Array.from({ length: 8 }, () => Array(7).fill(false));
+            
+            targetCells.forEach(cell => { isLocked[cell.r][cell.c] = true; });
+            for(let r=0; r<8; r++) for(let c=0; c<7; c++) {
+                if ((r === 7 && c < 4) || (r < 2 && c === 6)) isLocked[r][c] = true;
+                if (gridForSolve[r][c] === 1) isLocked[r][c] = true; 
+            }
+
+            const usedIndices = new Set(); 
+            const solutionPlacements = [];
+
+            function canPlaceGrid(grid, shape, startR, startC) {
+                const rows = shape.length, cols = shape[0].length;
+                if (startR < 0 || startC < 0 || startR + rows > 8 || startC + cols > 7) return false;
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        if (shape[r][c] === 1) {
+                            if (grid[startR + r][startC + c] === 1 || isLocked[startR + r][startC + c]) return false;
+                        }
+                    }
+                }
+                return true;
+            }
+
+            function findBestEmptyCell(grid, availableLocalIndices) {
+                let bestCell = null; let minCandidates = Infinity;
+                for (let r = 0; r < 8; r++) {
+                    for (let c = 0; c < 7; c++) {
+                        if (grid[r][c] === 1 || isLocked[r][c]) continue;
+                        let candidates = 0;
+                        for (let i of availableLocalIndices) {
+                            const piece = precomputedPieces[i]; 
+                            for (let orient of piece.orientations) {
+                                const shape = orient.shape;
+                                for (let pr = 0; pr < shape.length; pr++) {
+                                    for (let pc = 0; pc < shape[0].length; pc++) {
+                                        if (shape[pr][pc] !== 1) continue;
+                                        if (canPlaceGrid(grid, shape, r - pr, c - pc)) candidates++;
+                                    }
+                                }
+                            }
+                        }
+                        if (candidates < minCandidates) {
+                            minCandidates = candidates; bestCell = { r, c };
+                            if (minCandidates === 0) return bestCell; 
+                        }
+                    }
+                }
+                return bestCell; 
+            }
+
+            function backtrack(currentGrid) {
+                const availableLocalIndices = [];
+                for (let i = 0; i < precomputedPieces.length; i++) {
+                    if (!usedIndices.has(i)) availableLocalIndices.push(i);
+                }
+                const emptyCell = findBestEmptyCell(currentGrid, availableLocalIndices);
+                if (!emptyCell) return true; 
+
+                for (let i = 0; i < precomputedPieces.length; i++) {
+                    if (usedIndices.has(i)) continue;
+                    const currentPiece = precomputedPieces[i]; 
+                    for (let orient of currentPiece.orientations) {
+                        const shape = orient.shape;
+                        for (let pr = 0; pr < shape.length; pr++) {
+                            for (let pc = 0; pc < shape[0].length; pc++) {
+                                if (shape[pr][pc] !== 1) continue;
+                                const targetR = emptyCell.r - pr; const targetC = emptyCell.c - pc;
+                                if (canPlaceGrid(currentGrid, shape, targetR, targetC)) {
+                                    for (let r = 0; r < shape.length; r++) {
+                                        for (let c = 0; c < shape[0].length; c++) {
+                                            if (shape[r][c] === 1) currentGrid[targetR + r][targetC + c] = 1;
+                                        }
+                                    }
+                                    usedIndices.add(i); 
+                                    solutionPlacements.push({ 
+                                        pieceIndex: currentPiece.index, 
+                                        row: targetR, col: targetC, 
+                                        rotation: orient.rot, 
+                                        isFlipped: orient.flip || false 
+                                    });
+                                    
+                                    if (backtrack(currentGrid)) return true;
+                                    
+                                    for (let r = 0; r < shape.length; r++) {
+                                        for (let c = 0; c < shape[0].length; c++) {
+                                            if (shape[r][c] === 1) currentGrid[targetR + r][targetC + c] = 0;
+                                        }
+                                    }
+                                    solutionPlacements.pop(); 
+                                    usedIndices.delete(i); 
+                                }
+                            }
+                        }
+                    }
+                }
+                return false;
+            }
+
+            const success = backtrack(gridForSolve); 
+            return success ? solutionPlacements : null;
+        }
+
+        // ==========================================
+        // 6. 提示功能
+        // ==========================================
+        function updateHintButton() {
+            const hintBtn = document.getElementById('hintBtn');
+            hintBtn.textContent = `提示 (${hintsRemaining})`;
+            hintBtn.disabled = hintsRemaining <= 0;
+        }
+
+        function provideHint() {
+            if (!isBoardActive || !currentTargetCells || currentTargetCells.length === 0) {
+                alert("请先输入并查询正确的日期！");
+                return;
+            }
+            if (hintsRemaining <= 0) return;
+
+            const hintBtn = document.getElementById('hintBtn');
+            hintBtn.disabled = true;
+            hintBtn.textContent = "计算中...";
+            
+            setTimeout(() => {
+                const targetCells = currentTargetCells;
+
+                // 1. 算出一个绝对正确的完整解（基于干净的空棋盘）
+                const precomputedPieces = PIECES_DATA.map((p, index) => {
+                    const shape = MatrixUtils.trim(p.matrix);
+                    return { index: index, originalShape: shape, orientations: MatrixUtils.getAllOrientations(shape) };
+                });
+                const cleanGrid = Array.from({ length: 8 }, () => Array(7).fill(0));
+                targetCells.forEach(cell => { cleanGrid[cell.r][cell.c] = 1; });
+                for(let r=0; r<8; r++) for(let c=0; c<7; c++) {
+                    if ((r === 7 && c < 4) || (r < 2 && c === 6)) cleanGrid[r][c] = 1;
+                }
+
+                const solution = findSolutionFromState(targetCells, precomputedPieces, cleanGrid);
+
+                if (!solution) {
+                    alert("系统错误，无法为该日期找到完整解。");
+                    hintBtn.disabled = false; hintBtn.textContent = `提示 (${hintsRemaining})`;
+                    return;
+                }
+
+                // 2. 遍历标准答案，尝试放下一块未被占用的积木
+                let placed = false;
+                for (let placement of solution) {
+                    const piece = pieces[placement.pieceIndex];
+                    
+                    if (!piece.isPlaced) {
+                        piece.rotation = placement.rotation;
+                        piece.isFlipped = placement.isFlipped;
+                        
+                        if (canPlaceManual(piece, placement.row, placement.col)) {
+                            placeManual(piece, placement.row, placement.col);
+                            piece.isLocked = true;
+                            piece.domElement.classList.add('used', 'locked');
+                            
+                            placed = true;
+                            break; 
+                        }
+                    }
+                }
+
+                if (placed) {
+                    hintsRemaining--;
+                    handleWinCheck();
+                } else {
+                    alert('当前拼法已经走入死局，所有标准答案的位置都被占用了。请撤回部分积木再尝试。\n（提示次数未被扣除）');
+                }
+                
+                updateHintButton();
+            }, 50); 
+        }
+
+        // ==========================================
+        // 7. 自动求解 (隐藏后门)
+        // ==========================================
+        function solvePuzzle() {
+            if (!isBoardActive) return alert("请先输入并查询正确的日期！");
+            const targetCells = currentTargetCells;
+            if (!targetCells || targetCells.length === 0) return alert("请先输入并查询正确的日期！");
+            
+            pieces.forEach(p => { 
+                p.isPlaced = false; p.rotation = 0; p.isFlipped = false; 
+                p.isLocked = false; p.domElement.classList.remove('used', 'locked'); 
+            });
+            board.reset(targetCells);
+
+            const precomputedPieces = PIECES_DATA.map((p, index) => {
+                const shape = MatrixUtils.trim(p.matrix);
+                return { index: index, originalShape: shape, orientations: MatrixUtils.getAllOrientations(shape) };
+            }).sort((a, b) => b.originalShape.flat().reduce((s, v) => s + v, 0) - a.originalShape.flat().reduce((s, v) => s + v, 0));
+
+            const solution = findSolutionFromState(targetCells, precomputedPieces, board.grid);
+
+            if (solution) {
+                solution.forEach(placement => {
+                    const piece = pieces[placement.pieceIndex];
+                    piece.rotation = placement.rotation; piece.isFlipped = placement.isFlipped;
+                    piece.isPlaced = true; piece.isLocked = true; 
+                    piece.row = placement.row; piece.col = placement.col;
+                    const shape = piece.currentShape;
+                    for (let r = 0; r < shape.length; r++) {
+                        for (let c = 0; c < shape[0].length; c++) {
+                            if (shape[r][c] === 1) {
+                                board.grid[placement.row + r][placement.col + c] = 1;
+                                board.domCells[placement.row + r][placement.col + c].style.backgroundColor = piece.color;
+                            }
+                        }
+                    }
+                    if (piece.updatePieceDOM) piece.updatePieceDOM();
+                    document.getElementById('piecesTray').appendChild(piece.domElement);
+                    piece.domElement.classList.add('used', 'locked');
+                });
+                setTimeout(() => {
+                    if (!handleWinCheck()) {
+                        alert('自动求解成功！');
+                    }
+                }, 100);
+            }
+        }
+
+        // ==========================================
+        // 8. 核心逻辑：加载日期
+        // ==========================================
+        function loadDate(y, m, d) {
+            const dateObj = new Date(y, m - 1, d);
+            const monthNames = ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
+            const weekNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+            
+            const mName = monthNames[dateObj.getMonth()];
+            const dName = dateObj.getDate().toString();
+            const wName = weekNames[dateObj.getDay()];
+
+            currentTargetCells = [
+                COORD_MAP.months[mName],
+                COORD_MAP.days[dName],
+                COORD_MAP.weeks[wName]
+            ];
+
+            activeDateKey = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            isBoardActive = true;
+
+            pieces.forEach(p => { 
+                p.isPlaced = false; p.rotation = 0; p.isFlipped = false; 
+                p.isLocked = false; p.domElement.classList.remove('used', 'locked'); 
+                if(p.updatePieceDOM) p.updatePieceDOM(); 
+                document.getElementById('piecesTray').appendChild(p.domElement); 
+            });
+            
+            board.reset(currentTargetCells);
+            
+            hintsRemaining = MAX_HINTS;
+            updateHintButton();
+        }
+
+        // ==========================================
+        // 9. 事件绑定与启动
+        // ==========================================
+        document.getElementById('applyDateBtn').addEventListener('click', () => {
+            const y = parseInt(yearSelect.value), m = parseInt(monthPicker.value), d = parseInt(dayPicker.value);
+            const dateObj = new Date(y, m - 1, d);
+            
+            if (dateObj.getFullYear() !== y || dateObj.getMonth() + 1 !== m || dateObj.getDate() !== d) {
+                alert("日期无效，请重新选择！");
+                return;
+            }
+
+            const dateKey = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const isSpecial = SPECIAL_DATES.includes(dateKey);
+            
+            if (isSpecial) {
+                const isFirstDiscover = !foundDates.has(dateKey);
+                if (isFirstDiscover) {
+                    foundDates.add(dateKey);
+                    updateProgressUI();
+                    alert(`🎉 恭喜你猜到了正确的日期！\n已发现进度：${foundDates.size}/${TOTAL_TARGETS}`);
+                } else {
+                    alert(`🎉 这个正确日期已经发现过了！\n当前已发现进度：${foundDates.size}/${TOTAL_TARGETS}`);
+                }
+
+                // 如果当前不是该日期，则加载/改变板子；若已在同一日期，保持当前拼图进度
+                if (activeDateKey !== dateKey) {
+                    loadDate(y, m, d);
+                } else {
+                    isBoardActive = true;
+                }
+            } else {
+                alert("并不是这一天哦");
+                // 错误日期不做任何变动，也不改变板子
+            }
+        });
+
+        // 玩法说明在手机上默认折叠，桌面端始终展开
+        const rulesToggleBtn = document.getElementById('rulesToggle');
+        const infoRulesEl = document.querySelector('.info-rules');
+        const mobileRulesQuery = window.matchMedia('(max-width: 600px)');
+        function syncRulesDisplay() {
+            if (!mobileRulesQuery.matches) {
+                infoRulesEl.classList.remove('open');
+                rulesToggleBtn.textContent = '展开';
+                rulesToggleBtn.setAttribute('aria-expanded', 'true');
+            } else {
+                const isOpen = infoRulesEl.classList.contains('open');
+                rulesToggleBtn.textContent = isOpen ? '收起' : '展开';
+                rulesToggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            }
+        }
+        rulesToggleBtn.addEventListener('click', () => {
+            infoRulesEl.classList.toggle('open');
+            syncRulesDisplay();
+        });
+        if (mobileRulesQuery.addEventListener) mobileRulesQuery.addEventListener('change', syncRulesDisplay);
+        else if (mobileRulesQuery.addListener) mobileRulesQuery.addListener(syncRulesDisplay);
+        syncRulesDisplay();
+
+        document.getElementById('mainTitle').addEventListener('dblclick', solvePuzzle);
+        
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            pieces.forEach(p => { 
+                p.isPlaced = false; p.rotation = 0; p.isFlipped = false; 
+                p.isLocked = false; p.domElement.classList.remove('used', 'locked'); 
+                if (p.updatePieceDOM) p.updatePieceDOM(); 
+                p.domElement.style.left = ''; p.domElement.style.top = ''; 
+                document.getElementById('piecesTray').appendChild(p.domElement); 
+            });
+            if (isBoardActive) {
+                board.reset(currentTargetCells);
+                hintsRemaining = MAX_HINTS;
+                updateHintButton();
+            } else {
+                board.reset([]);
+            }
+        });
+
+        document.getElementById('hintBtn').addEventListener('click', provideHint);
+
+        // 游戏初始化：默认 0/4，不锁定任何错误日期，不可放置积木
+        renderPieces();
+        yearSelect.value = 2004;
+        monthPicker.value = 9;
+        dayPicker.value = 9;
+
+        isBoardActive = false;
+        activeDateKey = null;
+        currentTargetCells = [];
+        board.reset([]);
+        updateProgressUI();
+        updateHintButton();
+    </script>
+</body>
+</html>
