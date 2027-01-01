@@ -144,6 +144,26 @@
         text-shadow: 0 1px 0 rgba(255, 248, 230, 0.55);
         white-space: nowrap;
     }
+    .poem-hint {
+        display: inline;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        font-weight: inherit;
+        letter-spacing: inherit;
+        line-height: inherit;
+        text-shadow: inherit;
+        white-space: nowrap;
+        cursor: default;
+        -webkit-appearance: none;
+        appearance: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .poem-hint:focus,
+    .poem-hint:focus-visible { outline: none; }
     .poem-ornament {
         display: flex;
         align-items: center;
@@ -355,6 +375,217 @@
     }
     .lightbox-close:focus-visible { outline: 2px solid #f0cf94; outline-offset: 3px; }
 
+    /* ---------- 隐藏提示弹层 ---------- */
+    body.hint-open { overflow: hidden; }
+    .hint-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 130;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
+        background: rgba(8, 5, 3, 0.86);
+        -webkit-backdrop-filter: blur(5px);
+        backdrop-filter: blur(5px);
+    }
+    .hint-card {
+        display: flex;
+        flex-direction: column;
+        width: min(680px, 100%);
+        max-height: min(86vh, 820px);
+        max-height: min(86dvh, 820px);
+        overflow: hidden;
+        color: #382515;
+        border: 1px solid rgba(111, 73, 33, 0.65);
+        border-radius: 3px;
+        background:
+            radial-gradient(ellipse at 18% 4%, rgba(255, 253, 245, 0.7), transparent 52%),
+            radial-gradient(ellipse at 88% 96%, rgba(130, 85, 36, 0.18), transparent 58%),
+            repeating-linear-gradient(93deg, rgba(109, 75, 37, 0.05) 0 1px, transparent 1px 7px),
+            repeating-linear-gradient(0deg, rgba(109, 75, 37, 0.035) 0 1px, transparent 1px 9px),
+            linear-gradient(158deg, #f5ead2 0%, #e7d2aa 52%, #d5b986 100%);
+        box-shadow:
+            0 28px 80px rgba(0, 0, 0, 0.7),
+            0 0 0 5px rgba(23, 14, 9, 0.55),
+            0 0 0 6px rgba(190, 149, 83, 0.25),
+            inset 0 0 70px rgba(109, 70, 28, 0.16);
+    }
+    .hint-head {
+        flex: none;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 22px 24px 13px;
+        border-bottom: 1px solid rgba(115, 76, 35, 0.32);
+    }
+    .hint-kicker {
+        display: block;
+        margin-bottom: 5px;
+        color: #8b6733;
+        font-size: 0.66rem;
+        letter-spacing: 0.28em;
+    }
+    .hint-title {
+        margin: 0;
+        color: #3e2612;
+        font-family: "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "STSong", "SimSun", serif;
+        font-size: clamp(1.38rem, 3.4vw, 1.8rem);
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: 0.1em;
+    }
+    .hint-close {
+        flex: none;
+        width: 40px;
+        height: 40px;
+        margin: -2px -6px 0 0;
+        padding: 0;
+        border: 1px solid rgba(111, 73, 33, 0.42);
+        border-radius: 50%;
+        background: rgba(255, 251, 240, 0.35);
+        color: #4a2e15;
+        font-size: 27px;
+        line-height: 1;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .hint-close:focus-visible { outline: 2px solid #b88a43; outline-offset: 2px; }
+    .hint-body {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        padding: 14px 26px 26px;
+        touch-action: pan-y;
+    }
+    .hint-p {
+        margin: 0 0 10px;
+        color: #382515;
+        font-family: "Songti SC", "STSong", "SimSun", Georgia, serif;
+        font-size: 0.95rem;
+        line-height: 1.78;
+    }
+    .hint-p:last-child { margin-bottom: 0; }
+    .hint-p strong { color: #6b2e15; font-weight: 700; }
+    .hint-section-title {
+        margin: 14px 0 8px;
+        color: #5a3a1c;
+        font-family: "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "STSong", "SimSun", serif;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+    }
+    .hint-note {
+        margin: 10px 0 12px;
+        padding: 7px 10px;
+        border-left: 2px solid #a67a3a;
+        background: rgba(120, 82, 39, 0.08);
+        color: #5b3e20;
+        font-size: 0.8rem;
+        line-height: 1.65;
+    }
+    .hint-example {
+        margin: 10px 0 13px;
+        padding: 8px 12px;
+        border: 1px dashed rgba(126, 88, 41, 0.4);
+        background: rgba(255, 251, 240, 0.35);
+        color: #4a3018;
+        font-size: 0.86rem;
+        line-height: 1.65;
+        letter-spacing: 0.02em;
+        overflow-wrap: anywhere;
+    }
+    .hint-example code { font-family: "Courier New", monospace; letter-spacing: 0.06em; }
+
+    .bacon-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+        gap: 3px 10px;
+        margin: 6px 0 10px;
+    }
+    .bacon-item {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 3px 4px;
+        border-bottom: 1px dotted rgba(126, 88, 41, 0.3);
+        font-size: 0.82rem;
+    }
+    .bacon-item b { color: #5a2e15; }
+    .bacon-item code { color: #2f3d2c; font-family: "Courier New", monospace; letter-spacing: 0.05em; }
+
+    .caesar-chart { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 4px; }
+    .shift-block {
+        display: grid;
+        grid-template-columns: 2.45em repeat(var(--cols), minmax(0, 1fr));
+        gap: 2px;
+        align-items: center;
+        text-align: center;
+        font-size: 0.78rem;
+    }
+    .shift-block .row-label { color: #8a6230; font-size: 0.66rem; letter-spacing: 0.02em; text-align: left; }
+    .shift-block .plain-cell,
+    .shift-block .cipher-cell { padding: 2px 0; border-bottom: 1px solid rgba(126, 88, 41, 0.18); font-weight: 700; }
+    .shift-block .plain-cell { color: #2f3d2c; }
+    .shift-block .cipher-cell { color: #7d2d1b; }
+
+    .pigpen-groups {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        margin: 10px 0 4px;
+    }
+    .pigpen-panel {
+        min-width: 0;
+        padding: 8px 7px 7px;
+        border: 1px solid rgba(126, 88, 41, 0.28);
+        background: rgba(255, 251, 240, 0.26);
+        border-radius: 2px;
+    }
+    .pigpen-panel-title {
+        margin-bottom: 5px;
+        color: #7a5628;
+        font-size: 0.7rem;
+        line-height: 1.35;
+        text-align: center;
+        letter-spacing: 0.02em;
+    }
+    .pigpen-grid { display: grid; gap: 2px; }
+    .pigpen-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pigpen-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pigpen-cell {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        min-width: 0;
+        min-height: 42px;
+        padding: 1px;
+    }
+    .pigpen-cell svg { display: block; width: clamp(26px, 8vw, 36px); height: auto; color: #3e2714; overflow: visible; }
+    .pigpen-letter { color: #6b2e15; font-family: Georgia, "Times New Roman", serif; font-size: 0.76rem; font-weight: 700; line-height: 1; }
+
+    .keypad {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+        max-width: 300px;
+        margin: 13px auto 6px;
+    }
+    .keypad-key {
+        min-width: 0;
+        padding: 6px 4px 5px;
+        border: 1px solid rgba(126, 88, 41, 0.3);
+        background: rgba(255, 251, 240, 0.35);
+        text-align: center;
+    }
+    .keypad-key b { display: block; color: #5a2e15; font-family: Georgia, "Times New Roman", serif; font-size: 1.08rem; line-height: 1.1; }
+    .keypad-key small { display: block; min-height: 1.1em; margin-top: 2px; color: #3a2818; font-family: Georgia, "Times New Roman", serif; font-size: 0.7rem; line-height: 1.1; letter-spacing: 0.12em; }
+
     @keyframes fadeUp {
         from { opacity: 0; transform: translateY(8px); }
         to { opacity: 1; transform: translateY(0); }
@@ -406,6 +637,38 @@
         .key-input { font-size: 1.05rem; }
         .poem-line { letter-spacing: 0.08em; }
     }
+    @media (max-width: 600px) {
+        .hint-layer { align-items: center; padding: max(10px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom)); }
+        .hint-card { max-height: min(88vh, calc(100dvh - 20px)); max-height: min(88dvh, calc(100dvh - 20px)); }
+        .hint-head { padding: 16px 16px 10px; }
+        .hint-kicker { font-size: 0.6rem; }
+        .hint-title { font-size: 1.3rem; letter-spacing: 0.07em; }
+        .hint-close { width: 38px; height: 38px; margin: -1px -4px 0 0; font-size: 25px; }
+        .hint-body { padding: 12px 16px 20px; }
+        .hint-p { font-size: 0.91rem; line-height: 1.72; }
+        .hint-section-title { font-size: 0.95rem; }
+        .pigpen-panel { padding: 6px 4px 5px; }
+        .pigpen-panel-title { font-size: 0.64rem; }
+        .pigpen-cell svg { width: clamp(25px, 8.2vw, 33px); }
+        .bacon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; }
+        .shift-block { font-size: 0.72rem; }
+        .shift-block .row-label { font-size: 0.62rem; }
+        .keypad { gap: 4px; }
+        .keypad-key { padding: 5px 2px 4px; }
+    }
+    @media (max-width: 360px) {
+        .hint-body { padding: 10px 12px 16px; }
+        .hint-head { padding: 14px 12px 9px; }
+        .hint-title { font-size: 1.18rem; }
+        .pigpen-groups { gap: 6px; }
+        .pigpen-panel { padding: 5px 3px 4px; }
+        .pigpen-panel-title { font-size: 0.6rem; }
+        .pigpen-cell { min-height: 38px; }
+        .pigpen-cell svg { width: 24px; }
+        .bacon-item { font-size: 0.76rem; }
+        .shift-block { font-size: 0.67rem; }
+        .hint-example { font-size: 0.8rem; padding: 7px 9px; }
+    }
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
@@ -429,7 +692,7 @@
             <p class="poem-line">帝王血洒九重天</p>
             <p class="poem-line">教皇声透石阑干</p>
             <p class="poem-line">共济低语谋阴阳</p>
-            <p class="poem-line">九宫暗潮汇一水</p>
+            <p class="poem-line"><button class="poem-hint" id="jiugongHint" type="button">九宫</button>暗潮汇一水</p>
             <div class="poem-ornament bottom" aria-hidden="true"><span></span>◆<span></span></div>
         </header>
 
@@ -479,6 +742,19 @@
     <button class="lightbox-close" id="lightboxClose" type="button" aria-label="关闭放大图片">&times;</button>
     <div class="lightbox-scroll" id="lightboxScroll">
         <img class="lightbox-img" id="lightboxImg" alt="放大后的密码图" draggable="false">
+    </div>
+</div>
+
+<div class="hint-layer" id="hintLayer" role="dialog" aria-modal="true" aria-labelledby="hintTitle" hidden>
+    <div class="hint-card" role="document">
+        <div class="hint-head">
+            <div>
+                <span class="hint-kicker">提示</span>
+                <h2 class="hint-title" id="hintTitle"></h2>
+            </div>
+            <button class="hint-close" id="hintClose" type="button" aria-label="关闭提示">&times;</button>
+        </div>
+        <div class="hint-body" id="hintBody"></div>
     </div>
 </div>
 
@@ -693,6 +969,217 @@
         }
     }
 
+    // ---------- 隐藏提示 ----------
+    const hintLayer = document.getElementById('hintLayer');
+    const hintClose = document.getElementById('hintClose');
+    const hintTitle = document.getElementById('hintTitle');
+    const hintBody = document.getElementById('hintBody');
+    const jiugongHint = document.getElementById('jiugongHint');
+    const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+    function buildBaconGrid() {
+        return Object.entries(BACON_CODES).map(([letter, code]) =>
+            `<span class="bacon-item"><b>${letter}</b><code>${code}</code></span>`
+        ).join('');
+    }
+
+    function buildCaesarChart(shift) {
+        const blocks = [];
+        for (let start = 0; start < 26; start += 9) {
+            const letters = ALPHABET.slice(start, start + 9);
+            const cipher = [...letters].map(letter => ALPHABET[(ALPHABET.indexOf(letter) + shift) % 26]).join('');
+            blocks.push(`<div class="shift-block" style="--cols:${letters.length}">
+                <span class="row-label">明文</span>${[...letters].map(letter => `<span class="plain-cell">${letter}</span>`).join('')}
+                <span class="row-label">密文</span>${[...cipher].map(letter => `<span class="cipher-cell">${letter}</span>`).join('')}
+            </div>`);
+        }
+        return `<div class="caesar-chart">${blocks.join('')}</div>`;
+    }
+
+    function buildPigpenGroups() {
+        return `<div class="pigpen-groups">${PIGPEN_GROUPS.map(group => {
+            const cells = [...group.letters].map(letter => {
+                const shape = PIGPEN_SHAPE[letter];
+                const isX = shape in PIGPEN_X_SHAPES;
+                const path = isX ? PIGPEN_X_SHAPES[shape] : PIGPEN_GRID_SHAPES[shape];
+                const center = isX ? PIGPEN_X_CENTERS[shape] : PIGPEN_CELL_CENTERS[shape];
+                const dot = group.dotted
+                    ? `<circle cx="${center[0]}" cy="${center[1]}" r="8" fill="currentColor" stroke="none"></circle>`
+                    : '';
+                return `<div class="pigpen-cell">
+                    <svg viewBox="0 0 150 150" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path>${dot}</svg>
+                    <span class="pigpen-letter">${letter}</span>
+                </div>`;
+            }).join('');
+            return `<section class="pigpen-panel">
+                <div class="pigpen-panel-title">${group.title}</div>
+                <div class="pigpen-grid cols-${group.cols}">${cells}</div>
+            </section>`;
+        }).join('')}</div>`;
+    }
+
+    function buildKeypad() {
+        const keys = [
+            ['1', '—'], ['2', 'ABC'], ['3', 'DEF'],
+            ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'],
+            ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'],
+            ['*', '—'], ['0', '空格'], ['#', '—']
+        ];
+        return `<div class="keypad" role="img" aria-label="手机九键字母分布">${keys.map(([digit, letters]) =>
+            `<div class="keypad-key"><b>${digit}</b><small>${letters}</small></div>`
+        ).join('')}</div>`;
+    }
+
+    const BACON_CODES = {
+        A: 'aaaaa', B: 'aaaab', C: 'aaaba', D: 'aaabb', E: 'aabaa', F: 'aabab', G: 'aabba', H: 'aabbb', I: 'abaaa',
+        J: 'abaab', K: 'ababa', L: 'ababb', M: 'abbaa', N: 'abbab', O: 'abbba', P: 'abbbb', Q: 'baaaa', R: 'baaab',
+        S: 'baaba', T: 'baabb', U: 'babaa', V: 'babab', W: 'babba', X: 'babbb', Y: 'bbaaa', Z: 'bbaab'
+    };
+
+    const PIGPEN_GRID_SHAPES = {
+        A: 'M50 0V50H0',
+        B: 'M50 0V50H100V0',
+        C: 'M100 0V50H150',
+        D: 'M0 50H50V100H0',
+        E: 'M50 50H100V100H50Z',
+        F: 'M150 50H100V100H150',
+        G: 'M0 100H50V150',
+        H: 'M50 100H100 M50 100V150 M100 100V150',
+        I: 'M100 100H150 M100 100V150'
+    };
+    const PIGPEN_X_SHAPES = {
+        S: 'M0 0L75 75L150 0',
+        T: 'M0 0L75 75L0 150',
+        U: 'M150 0L75 75L150 150',
+        V: 'M0 150L75 75L150 150'
+    };
+    const PIGPEN_CELL_CENTERS = {
+        A: [25, 25], B: [75, 25], C: [125, 25],
+        D: [25, 75], E: [75, 75], F: [125, 75],
+        G: [25, 125], H: [75, 125], I: [125, 125]
+    };
+    const PIGPEN_X_CENTERS = {
+        S: [75, 30], T: [30, 75], U: [120, 75], V: [75, 120]
+    };
+    const PIGPEN_SHAPE = {};
+    [...'ABCDEFGHI'].forEach(letter => { PIGPEN_SHAPE[letter] = letter; });
+    [...'JKLMNOPQR'].forEach((letter, index) => { PIGPEN_SHAPE[letter] = 'ABCDEFGHI'[index]; });
+    [...'STUV'].forEach(letter => { PIGPEN_SHAPE[letter] = letter; });
+    PIGPEN_SHAPE.W = 'S';
+    PIGPEN_SHAPE.X = 'T';
+    PIGPEN_SHAPE.Y = 'U';
+    PIGPEN_SHAPE.Z = 'V';
+    const PIGPEN_GROUPS = [
+        { title: 'A–I · 无点', letters: 'ABCDEFGHI', cols: 3, dotted: false },
+        { title: 'J–R · 带点', letters: 'JKLMNOPQR', cols: 3, dotted: true },
+        { title: 'S–V · 无点', letters: 'STUV', cols: 2, dotted: false },
+        { title: 'W–Z · 带点', letters: 'WXYZ', cols: 2, dotted: true }
+    ];
+    const rectPoly = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const IMAGE_HINTS = [
+        // 只命中目标文字本身，不命中整块标签、署名或周围纸面
+        { id: 'bacon', poly: rectPoly(0.7168, 0.1554, 0.7300, 0.1777) }, // 培
+        { id: 'bacon', poly: rectPoly(0.7288, 0.1613, 0.7421, 0.1842) }, // 根
+        { id: 'caesar', poly: rectPoly(0.0956, 0.3921, 0.1148, 0.4690) }, // 凯撒
+        { id: 'pigpen', poly: rectPoly(0.7430, 0.7990, 0.7595, 0.8135) }, // 共
+        { id: 'pigpen', poly: rectPoly(0.7585, 0.8045, 0.7815, 0.8245) }, // 济
+        { id: 'pigpen', poly: rectPoly(0.7800, 0.8170, 0.8030, 0.8350) }  // 会
+    ];
+
+    const HINTS = {
+        bacon: {
+            title: '培根密码',
+            html: `
+                <p class="hint-p">培根密码把每个字母写成 <strong>五位 a / b</strong> 的组合。密文里的<strong>小写字母</strong>记作 a，<strong>大写字母</strong>记作 b。</p>
+                <p class="hint-p">每五个一组，在标准的 26 字母表里查出对应的字母；空格不参与编码。</p>
+                <div class="hint-example">例如 HeLLo → b a b b a → <code>babba</code> → W</div>
+                <div class="hint-section-title">26 字母标准表</div>
+                ${buildBaconGrid()}
+                <div class="hint-note">这是 26 字母标准表：I/J 与 U/V 不合并。</div>
+            `
+        },
+        caesar: {
+            title: '凯撒密码',
+            html: `
+                <p class="hint-p">凯撒密码把字母按固定的位数整体移动。加密时向后移，解密时向前移；越过边界就从字母表另一端接续。</p>
+                <p class="hint-p">下面以位移量 <strong>3</strong> 为例：上排是明文，下排是密文。</p>
+                ${buildCaesarChart(3)}
+                <div class="hint-note">在表中找到密文字母，再读它上面的明文；例如密文 D 对应明文 A，密文 X 对应明文 U。</div>
+            `
+        },
+        pigpen: {
+            title: '猪圈密码（共济会密码）',
+            html: `
+                <p class="hint-p">猪圈密码又叫<strong>共济会密码</strong>。它把字母放进网格，用字母所在小格的<strong>边线</strong>作为符号。</p>
+                <p class="hint-p">第一组 3×3 没有点，第二组 3×3 带点；另外两组是 X 形，其中带点的一组对应 W–Z。先看有没有点，再按边线形状找格子。</p>
+                ${buildPigpenGroups()}
+                <div class="hint-note">符号的边线就是该格周围的线条；带点的符号只在对应带点的组里查找。</div>
+            `
+        },
+        jiugong: {
+            title: '九宫密码（手机九键）',
+            html: `
+                <p class="hint-p">九宫密码使用手机九键键盘：每个数字键上排着几个字母。</p>
+                <p class="hint-p">数字串<strong>每两位一组</strong>：第一位表示按哪个键，第二位表示在这个键上按第几次。例如 <strong>21 = A</strong>，<strong>43 = I</strong>。</p>
+                ${buildKeypad()}
+                <div class="hint-note">1 键没有字母；7、9 键各有四个字母。</div>
+            `
+        }
+    };
+
+    function pointInPolygon(x, y, points) {
+        let inside = false;
+        for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+            const [xi, yi] = points[i];
+            const [xj, yj] = points[j];
+            if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) {
+                inside = !inside;
+            }
+        }
+        return inside;
+    }
+
+    function hintAtPoint(image, clientX, clientY) {
+        const rect = image.getBoundingClientRect();
+        if (!rect.width || !rect.height) return null;
+        const x = (clientX - rect.left) / rect.width;
+        const y = (clientY - rect.top) / rect.height;
+        if (x < 0 || x > 1 || y < 0 || y > 1) return null;
+        const spot = IMAGE_HINTS.find(item => pointInPolygon(x, y, item.poly));
+        return spot ? spot.id : null;
+    }
+
+    let hintLastFocus = null;
+
+    function openHint(id) {
+        const hint = HINTS[id];
+        if (!hint) return;
+        hintLastFocus = document.activeElement;
+        hintTitle.textContent = hint.title;
+        hintBody.innerHTML = hint.html;
+        hintBody.scrollTop = 0;
+        hintLayer.hidden = false;
+        document.body.classList.add('hint-open');
+        hintClose.focus({ preventScroll: true });
+    }
+
+    function closeHint() {
+        if (hintLayer.hidden) return;
+        hintLayer.hidden = true;
+        document.body.classList.remove('hint-open');
+        if (!lightbox.hidden) {
+            lightboxClose.focus({ preventScroll: true });
+        } else if (hintLastFocus && typeof hintLastFocus.focus === 'function') {
+            hintLastFocus.focus({ preventScroll: true });
+        }
+    }
+
+    jiugongHint.addEventListener('click', () => openHint('jiugong'));
+    hintClose.addEventListener('click', closeHint);
+    hintLayer.addEventListener('click', event => {
+        if (event.target === hintLayer) closeHint();
+    });
+
     // ---------- 放大图片 ----------
     const artButton = document.getElementById('artButton');
     const artImage = document.getElementById('artImage');
@@ -722,12 +1209,33 @@
         if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus({ preventScroll: true });
     }
 
-    artButton.addEventListener('click', openLightbox);
+    artButton.addEventListener('click', event => {
+        const hintId = hintAtPoint(artImage, event.clientX, event.clientY);
+        if (hintId) {
+            openHint(hintId);
+            return;
+        }
+        openLightbox();
+    });
+    lightboxImg.addEventListener('click', event => {
+        const hintId = hintAtPoint(lightboxImg, event.clientX, event.clientY);
+        if (hintId) openHint(hintId);
+    });
     lightboxClose.addEventListener('click', closeLightbox);
     lightbox.addEventListener('click', event => {
         if (event.target === lightbox || event.target === lightboxScroll) closeLightbox();
     });
     document.addEventListener('keydown', event => {
+        if (!hintLayer.hidden) {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeHint();
+            } else if (event.key === 'Tab') {
+                event.preventDefault();
+                hintClose.focus();
+            }
+            return;
+        }
         if (lightbox.hidden) return;
         if (event.key === 'Escape') {
             event.preventDefault();
